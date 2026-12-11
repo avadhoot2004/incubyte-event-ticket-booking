@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { bookTickets } from '../../src/api/bookingApi.js';
+import { bookTickets, getMyBookings, cancelBooking } from '../../src/api/bookingApi.js';
 import { ApiError } from '../../src/api/apiClient.js';
 
 describe('bookingApi', () => {
@@ -57,5 +57,69 @@ describe('bookingApi', () => {
     });
 
     await expect(bookTickets('evt-1', 10)).rejects.toThrow(ApiError);
+  });
+
+  it('sends GET /bookings/me and returns unwrapped bookings payload', async () => {
+    const mockData = {
+      bookings: [
+        { id: 'bkg-1', eventId: 'evt-1', tickets: 2, totalPrice: 3000, status: 'confirmed' },
+      ],
+    };
+
+    global.fetch.mockResolvedValueOnce({
+      ok: true,
+      status: 200,
+      json: async () => ({
+        success: true,
+        message: 'Bookings fetched',
+        data: mockData,
+      }),
+    });
+
+    const result = await getMyBookings();
+
+    expect(global.fetch).toHaveBeenCalledWith(
+      expect.stringMatching(/\/bookings\/me$/),
+      expect.objectContaining({ method: 'GET' })
+    );
+    expect(result).toEqual(mockData);
+  });
+
+  it('sends POST /bookings/:id/cancel and returns unwrapped cancelled booking', async () => {
+    const mockData = {
+      booking: { id: 'bkg-1', status: 'cancelled' },
+    };
+
+    global.fetch.mockResolvedValueOnce({
+      ok: true,
+      status: 200,
+      json: async () => ({
+        success: true,
+        message: 'Booking cancelled',
+        data: mockData,
+      }),
+    });
+
+    const result = await cancelBooking('bkg-1');
+
+    expect(global.fetch).toHaveBeenCalledWith(
+      expect.stringMatching(/\/bookings\/bkg-1\/cancel$/),
+      expect.objectContaining({ method: 'POST' })
+    );
+    expect(result).toEqual(mockData);
+  });
+
+  it('throws ApiError when cancelBooking fails', async () => {
+    global.fetch.mockResolvedValueOnce({
+      ok: false,
+      status: 400,
+      json: async () => ({
+        success: false,
+        message: 'Cannot cancel a booking after the event has started',
+        error: { code: 'CANCELLATION_WINDOW_CLOSED' },
+      }),
+    });
+
+    await expect(cancelBooking('bkg-1')).rejects.toThrow(ApiError);
   });
 });

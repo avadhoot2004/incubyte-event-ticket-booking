@@ -1,5 +1,11 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { getEvents, searchEvents } from '../../src/api/eventApi.js';
+import {
+  getEvents,
+  searchEvents,
+  createEvent,
+  updateEvent,
+  deleteEvent,
+} from '../../src/api/eventApi.js';
 import { ApiError } from '../../src/api/apiClient.js';
 
 describe('eventApi', () => {
@@ -130,6 +136,76 @@ describe('eventApi', () => {
       expect(url.searchParams.has('endDate')).toBe(false);
       expect(url.searchParams.has('maxPrice')).toBe(false);
       expect(result).toEqual(mockMatches);
+    });
+  });
+
+  describe('admin event mutations', () => {
+    it('createEvent sends POST /events and returns unwrapped event', async () => {
+      const payload = {
+        eventCode: 'CONF-01',
+        name: 'Craft Conf',
+        venue: 'Pune',
+        category: 'conference',
+        dateTime: '2026-12-25T10:00:00.000Z',
+        ticketPrice: 500,
+        seatsAvailable: 100,
+      };
+      const mockResponse = { event: { id: 'evt-new', ...payload } };
+
+      global.fetch.mockResolvedValueOnce({
+        ok: true,
+        status: 201,
+        json: async () => ({ success: true, data: mockResponse }),
+      });
+
+      const result = await createEvent(payload);
+
+      expect(global.fetch).toHaveBeenCalledWith(
+        expect.stringMatching(/\/events$/),
+        expect.objectContaining({
+          method: 'POST',
+          body: JSON.stringify(payload),
+        })
+      );
+      expect(result).toEqual(mockResponse);
+    });
+
+    it('updateEvent sends PUT /events/:id and returns unwrapped event', async () => {
+      const updates = { name: 'Updated Conf', ticketPrice: 750 };
+      const mockResponse = { event: { id: 'evt-1', ...updates } };
+
+      global.fetch.mockResolvedValueOnce({
+        ok: true,
+        status: 200,
+        json: async () => ({ success: true, data: mockResponse }),
+      });
+
+      const result = await updateEvent('evt-1', updates);
+
+      expect(global.fetch).toHaveBeenCalledWith(
+        expect.stringMatching(/\/events\/evt-1$/),
+        expect.objectContaining({
+          method: 'PUT',
+          body: JSON.stringify(updates),
+        })
+      );
+      expect(result).toEqual(mockResponse);
+    });
+
+    it('deleteEvent sends DELETE /events/:id and returns unwrapped id', async () => {
+      global.fetch.mockResolvedValueOnce({
+        ok: true,
+        status: 200,
+        json: async () => ({ success: true, data: { id: 'evt-1' } }),
+      });
+
+      const result = await deleteEvent('evt-1');
+
+      expect(global.fetch).toHaveBeenCalledWith(
+        expect.stringMatching(/\/events\/evt-1$/),
+        expect.objectContaining({ method: 'DELETE' })
+      );
+      expect(result).toEqual({ id: 'evt-1' });
     });
   });
 });
