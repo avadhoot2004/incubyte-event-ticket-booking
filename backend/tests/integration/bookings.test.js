@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeAll, afterAll, beforeEach } from 'vitest';
+import { describe, it, expect, beforeAll, afterAll, beforeEach, vi } from 'vitest';
 import request from 'supertest';
 import app from '../../src/app.js';
 import Event from '../../src/modules/events/event.model.js';
@@ -299,6 +299,43 @@ describe('Module D — Booking Engine, Cancellation & Concurrency', () => {
 
       const finalEvent = await Event.findById(event._id);
       expect(finalEvent.seatsAvailable).toBe(10);
+    });
+  });
+
+  describe('Transaction Rollback on Persistence Failure', () => {
+    it('rolls back seat decrement when Booking.create fails inside the active transaction', async () => {
+      const event = await createSampleEvent({ seatsAvailable: 10 });
+      let seatsInsideTxBeforeFailure = null;
+
+      const createSpy = vi.spyOn(Booking, 'create').mockImplementationOnce(async (_docs, options) => {
+        const inTxEvent = await Event.findById(event._id).session(options.session);
+        seatsInsideTxBeforeFailure = inTxEvent.seatsAvailable;
+        throw new Error('Simulated booking persistence failure');
+      });
+
+      let res;
+      try {
+        res = await request(app)
+          .post(`/api/events/${event._id}/book`)
+          .set('Authorization', `Bearer ${user1Token}`)
+          .send({ tickets: 3 });
+      } finally {
+        createSpy.mockRestore();
+      }
+
+      expect(res.status).toBe(500);
+      expect(res.body.success).toBe(false);
+      expect(res.body.error.code).toBe('INTERNAL_SERVER_ERROR');
+
+      // Proves failure occurred AFTER the atomic seat decrement inside the transaction
+      expect(seatsInsideTxBeforeFailure).toBe(7);
+
+      // Proves MongoDB aborted the transaction and rolled back seatsAvailable + booking
+      const afterRollbackEvent = await Event.findById(event._id);
+      expect(afterRollbackEvent.seatsAvailable).toBe(10);
+
+      const bookingCount = await Booking.countDocuments({ eventId: event._id });
+      expect(bookingCount).toBe(0);
     });
   });
 });

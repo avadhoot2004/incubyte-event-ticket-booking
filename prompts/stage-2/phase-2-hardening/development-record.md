@@ -77,13 +77,28 @@
   - The new test passed immediately on first execution (`8 passed (8)` in `5.50s` across `tests/integration/bookings.test.js`).
   - **Reason:** Existing `cancelBooking` in `backend/src/modules/bookings/booking.service.js` already executes inside `session.withTransaction()` with an atomic conditional `Booking.findOneAndUpdate({ _id: bookingId, userId, status: 'confirmed' }, ...)`.
   - **Separate GREEN Commit:** Not applicable; only the test-coverage commit is needed.
+- **Actual Commit:** `e56d30e`
+
+---
+
+## 6. Logical Unit D — Transaction Rollback Test (Completed — Coverage Improvement)
+
+- **Objective & Test Scenario:** Prove in `backend/tests/integration/bookings.test.js` that when booking persistence (`Booking.create`) fails after `Event.findOneAndUpdate` has decremented `seatsAvailable` inside `session.withTransaction()`, MongoDB aborts the transaction, restores `seatsAvailable` to its original count, and leaves zero partial booking records.
+- **Failure Simulation Technique:** `vi.spyOn(Booking, 'create').mockImplementationOnce(...)` reads `Event.findById(event._id).session(options.session)` to assert `seatsAvailable === 7` inside the active transaction, then throws `new Error('Simulated booking persistence failure')` without modifying production code or mocking the transaction itself.
+- **Files Modified:**
+  - `backend/tests/integration/bookings.test.js` (no production code modified)
+- **TDD Observation (No RED State):**
+  - The new test passed immediately on first execution (`9 passed (9)` in `5.39s` across `tests/integration/bookings.test.js`).
+  - **Reason:** Existing `bookTickets` in `backend/src/modules/bookings/booking.service.js` executes both the atomic seat decrement and `Booking.create` inside the same `session.withTransaction()` block on `MongoMemoryReplSet`.
+  - **Separate GREEN Commit:** Not applicable; only the test-coverage commit is needed.
 - **Actual Commit:** *(Pending user execution)*
 
 ---
 
-## 6. Current Status
+## 7. Current Status
 
 - **Unit A (Admin Seed Collision Handling):** Completed and committed (`4f28105`).
 - **Unit B (JWT Secret Validation):** Completed and committed (`605b25b`).
-- **Unit C (Concurrent Cancellation Test):** Test implemented and passing (`8/8`); ready for commit.
-- **Units D–F:** Pending.
+- **Unit C (Concurrent Cancellation Test):** Completed and committed (`e56d30e`).
+- **Unit D (Transaction Rollback Test):** Test implemented and passing (`9/9`); ready for commit.
+- **Units E–F:** Pending.
