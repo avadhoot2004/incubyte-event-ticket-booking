@@ -44,7 +44,12 @@ export function createApiClient({
       fetchOptions.body = JSON.stringify(body);
     }
 
-    const response = await fetch(normalizeUrl(baseUrl, path), fetchOptions);
+    let response;
+    try {
+      response = await fetch(normalizeUrl(baseUrl, path), fetchOptions);
+    } catch {
+      throw new ApiError('Network error: unable to reach the server', 0, 'NETWORK_ERROR');
+    }
 
     let payload = null;
     try {
