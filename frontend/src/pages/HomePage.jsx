@@ -13,7 +13,7 @@ export default function HomePage() {
     setError('');
     try {
       const data = await getEvents();
-      setEvents(Array.isArray(data) ? data : []);
+      setEvents(Array.isArray(data) ? data : data?.events ?? []);
     } catch (err) {
       setError(err?.message || 'Failed to load events');
       setEvents([]);
@@ -38,7 +38,7 @@ export default function HomePage() {
         normalizedFilters.endDate = `${normalizedFilters.endDate}T23:59:59.999+05:30`;
       }
       const data = await searchEvents(normalizedFilters);
-      setEvents(Array.isArray(data) ? data : []);
+      setEvents(Array.isArray(data) ? data : data?.events ?? []);
     } catch (err) {
       setError(err?.message || 'Failed to search events');
       setEvents([]);
