@@ -129,8 +129,10 @@ describe('Module B — Authentication, Authorization & Admin Seed', () => {
         password: 'AdminPassword123!',
       };
 
-      await seedAdmin(creds);
-      await seedAdmin(creds);
+      const firstRun = await seedAdmin(creds);
+      const secondRun = await seedAdmin(creds);
+      expect(firstRun.created).toBe(true);
+      expect(secondRun.created).toBe(false);
 
       const admins = await User.find({ email: creds.email });
       expect(admins).toHaveLength(1);
@@ -142,6 +144,22 @@ describe('Module B — Authentication, Authorization & Admin Seed', () => {
       });
       expect(loginRes.status).toBe(200);
       expect(loginRes.body.data.user.role).toBe('admin');
+    });
+
+    it('throws an explicit error if configured admin email already belongs to a non-admin user', async () => {
+      await request(app).post('/api/auth/register').send({
+        name: 'Regular User',
+        email: 'admin@incubyte.local',
+        password: 'UserPassword123!',
+      });
+
+      await expect(
+        seedAdmin({
+          name: 'Platform Admin',
+          email: 'admin@incubyte.local',
+          password: 'AdminPassword123!',
+        })
+      ).rejects.toThrow(/non-admin user/i);
     });
   });
 });

@@ -20,6 +20,11 @@ export async function seedAdmin(credentials = {}) {
 
   const existing = await User.findOne({ email });
   if (existing) {
+    if (existing.role !== 'admin') {
+      throw new Error(
+        `Cannot seed admin: email "${email}" already belongs to a non-admin user`
+      );
+    }
     return { created: false, admin: existing };
   }
 
