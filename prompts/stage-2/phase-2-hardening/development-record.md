@@ -55,8 +55,35 @@
 
 ---
 
-## 4. Current Status
+## 4. Logical Unit B — JWT Secret Validation (Completed)
+
+- **Problem:** `env.js` did not enforce a minimum 32-character secret length for `JWT_SECRET` outside `NODE_ENV === 'test'`.
+- **Approved Solution:** Enforce `env.jwtSecret.length >= 32` in `assertJwtSecret()` when `env.nodeEnv !== 'test'` without exposing secret values in error messages, keeping the test fallback strictly isolated to `NODE_ENV === 'test'`.
+- **Files Modified / Created:**
+  - `backend/src/config/env.js`
+  - `backend/tests/unit/env.test.js`
+- **Genuine RED Evidence (`npx vitest run tests/unit/env.test.js`):** `1 failed | 3 passed (4)`.
+- **Genuine GREEN Evidence (`npx vitest run tests/unit/env.test.js tests/unit/authMiddleware.test.js tests/integration/auth.test.js`):** `3 test files passed (3), 15 tests passed (15)` (`3.68s`).
+- **Actual Commit:** `605b25b`
+
+---
+
+## 5. Logical Unit C — Concurrent Cancellation Test (Completed — Coverage Improvement)
+
+- **Test Scenario & Objective:** Prove in `backend/tests/integration/bookings.test.js` that two simultaneous `POST /api/bookings/:id/cancel` requests (`Promise.all`) for the same confirmed booking result in exactly one `200` success, one `409 ALREADY_CANCELLED` conflict, final booking status `'cancelled'`, and seats restored exactly once.
+- **Files Modified:**
+  - `backend/tests/integration/bookings.test.js` (no production code modified)
+- **TDD Observation (No RED State):**
+  - The new test passed immediately on first execution (`8 passed (8)` in `5.50s` across `tests/integration/bookings.test.js`).
+  - **Reason:** Existing `cancelBooking` in `backend/src/modules/bookings/booking.service.js` already executes inside `session.withTransaction()` with an atomic conditional `Booking.findOneAndUpdate({ _id: bookingId, userId, status: 'confirmed' }, ...)`.
+  - **Separate GREEN Commit:** Not applicable; only the test-coverage commit is needed.
+- **Actual Commit:** *(Pending user execution)*
+
+---
+
+## 6. Current Status
 
 - **Unit A (Admin Seed Collision Handling):** Completed and committed (`4f28105`).
-- **Unit B (JWT Secret Validation):** Not started.
-- **Units C–F:** Pending.
+- **Unit B (JWT Secret Validation):** Completed and committed (`605b25b`).
+- **Unit C (Concurrent Cancellation Test):** Test implemented and passing (`8/8`); ready for commit.
+- **Units D–F:** Pending.

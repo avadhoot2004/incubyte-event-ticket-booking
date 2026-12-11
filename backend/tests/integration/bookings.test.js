@@ -263,5 +263,42 @@ describe('Module D — Booking Engine, Cancellation & Concurrency', () => {
       expect(lateCancel.status).toBe(400);
       expect(lateCancel.body.error.code).toBe('CANCELLATION_WINDOW_CLOSED');
     });
+
+    it('prevents double seat restoration when two cancellation requests race simultaneously', async () => {
+      const event = await createSampleEvent({ seatsAvailable: 10 });
+
+      const bookRes = await request(app)
+        .post(`/api/events/${event._id}/book`)
+        .set('Authorization', `Bearer ${user1Token}`)
+        .send({ tickets: 3 });
+      expect(bookRes.status).toBe(201);
+      const bookingId = bookRes.body.data.booking.id;
+
+      const afterBook = await Event.findById(event._id);
+      expect(afterBook.seatsAvailable).toBe(7);
+
+      const results = await Promise.all([
+        request(app)
+          .post(`/api/bookings/${bookingId}/cancel`)
+          .set('Authorization', `Bearer ${user1Token}`),
+        request(app)
+          .post(`/api/bookings/${bookingId}/cancel`)
+          .set('Authorization', `Bearer ${user1Token}`),
+      ]);
+
+      const successes = results.filter((r) => r.status === 200);
+      const conflicts = results.filter((r) => r.status === 409);
+
+      expect(successes).toHaveLength(1);
+      expect(conflicts).toHaveLength(1);
+      expect(conflicts[0].body.success).toBe(false);
+      expect(conflicts[0].body.error.code).toBe('ALREADY_CANCELLED');
+
+      const finalBooking = await Booking.findById(bookingId);
+      expect(finalBooking.status).toBe('cancelled');
+
+      const finalEvent = await Event.findById(event._id);
+      expect(finalEvent.seatsAvailable).toBe(10);
+    });
   });
 });
