@@ -5,19 +5,7 @@ import AdminRoute from './components/AdminRoute.jsx';
 import MainLayout from './layouts/MainLayout.jsx';
 import LoginPage from './pages/LoginPage.jsx';
 import RegisterPage from './pages/RegisterPage.jsx';
-
-function LandingPlaceholder() {
-  return (
-    <section className="rounded-lg border border-slate-200 bg-white p-6">
-      <h1 className="text-2xl font-bold tracking-tight text-slate-900">
-        TDD Kata: Event Ticket Booking System
-      </h1>
-      <p className="mt-2 text-sm text-slate-600">
-        Event discovery and ticket booking will be implemented in Phase 2.
-      </p>
-    </section>
-  );
-}
+import HomePage from './pages/HomePage.jsx';
 
 function PlaceholderPage({ title }) {
   return (
@@ -38,7 +26,7 @@ export default function App() {
             path="/"
             element={
               <ProtectedRoute>
-                <LandingPlaceholder />
+                <HomePage />
               </ProtectedRoute>
             }
           />
