@@ -18,6 +18,9 @@ export function assertJwtSecret() {
   if (!env.jwtSecret) {
     throw new Error('JWT_SECRET environment variable is required');
   }
+  if (env.nodeEnv !== 'test' && env.jwtSecret.length < 32) {
+    throw new Error('JWT_SECRET must be at least 32 characters outside test environments');
+  }
   return env.jwtSecret;
 }
 
