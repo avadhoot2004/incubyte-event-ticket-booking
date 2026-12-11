@@ -105,15 +105,27 @@
 - **Command & Actual Outcome (`npx vitest run tests/integration/events.test.js`):**
   - No RED state observed; all 4 new tests passed immediately (`1 test file passed (1), 14 tests passed (14)` in `6.61s`).
   - **Production Files Changed:** None (`event.validation.js` and `event.service.js` already enforce all four behaviors).
+- **Actual Commit:** `d58404d`
+
+---
+
+## 8. Logical Unit F — Event Update Edge Cases (Completed — Coverage Improvement)
+
+- **Tests Added (`backend/tests/integration/events.test.js`):**
+  1. `rejects updating an event to an eventCode already used by another event with 409 DUPLICATE_EVENT_CODE`.
+  2. `rejects updating a soft-deleted event with 404 NOT_FOUND`.
+- **Command & Actual Outcome (`npx vitest run tests/integration/events.test.js`):**
+  - No RED state observed; both new tests passed immediately (`1 test file passed (1), 16 tests passed (16)` in `6.36s`).
+  - **Production Files Changed:** None (`event.service.js` already enforces both rules).
 - **Actual Commit:** *(Pending user execution)*
 
 ---
 
-## 8. Current Status
+## 9. Current Status
 
 - **Unit A (Admin Seed Collision Handling):** Completed and committed (`4f28105`).
 - **Unit B (JWT Secret Validation):** Completed and committed (`605b25b`).
 - **Unit C (Concurrent Cancellation Test):** Completed and committed (`e56d30e`).
 - **Unit D (Transaction Rollback Test):** Completed and committed (`b5684f1`).
-- **Unit E (Event Search Validation Tests):** Tests implemented and passing (`14/14`); ready for commit.
-- **Unit F:** Pending.
+- **Unit E (Event Search Validation Tests):** Completed and committed (`d58404d`).
+- **Unit F (Event Update Edge Cases):** Tests implemented and passing (`16/16`); ready for commit.

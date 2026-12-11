@@ -272,6 +272,46 @@ describe('Module C — Event Management & Search', () => {
       expect(goodPut.body.data.event.seatsAvailable).toBe(100);
     });
 
+    it('rejects updating an event to an eventCode already used by another event with 409 DUPLICATE_EVENT_CODE', async () => {
+      const [first, second] = await Event.create([
+        { ...validEventPayload(), eventCode: 'CODE-ONE' },
+        { ...validEventPayload(), eventCode: 'CODE-TWO' },
+      ]);
+
+      const res = await request(app)
+        .put(`/api/events/${second._id}`)
+        .set('Authorization', `Bearer ${adminToken}`)
+        .send({ eventCode: first.eventCode });
+
+      expect(res.status).toBe(409);
+      expect(res.body).toMatchObject({
+        success: false,
+        error: { code: 'DUPLICATE_EVENT_CODE' },
+      });
+      expect(res.body.message).toBeTypeOf('string');
+    });
+
+    it('rejects updating a soft-deleted event with 404 NOT_FOUND', async () => {
+      const deletedEvent = await Event.create({
+        ...validEventPayload(),
+        eventCode: 'SOFT-DEL-1',
+        isDeleted: true,
+        deletedAt: new Date(),
+      });
+
+      const res = await request(app)
+        .put(`/api/events/${deletedEvent._id}`)
+        .set('Authorization', `Bearer ${adminToken}`)
+        .send({ name: 'Should Not Update' });
+
+      expect(res.status).toBe(404);
+      expect(res.body).toMatchObject({
+        success: false,
+        error: { code: 'NOT_FOUND' },
+      });
+      expect(res.body.message).toBeTypeOf('string');
+    });
+
     it('soft-deletes an event so it disappears from listings', async () => {
       const created = await request(app)
         .post('/api/events')
