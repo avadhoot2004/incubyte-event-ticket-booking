@@ -27,3 +27,15 @@ export function searchEvents(filters = {}) {
   const query = params.toString();
   return apiClient.get(query ? `/events/search?${query}` : '/events/search');
 }
+
+export function createEvent(payload) {
+  return apiClient.post('/events', payload);
+}
+
+export function updateEvent(eventId, updates) {
+  return apiClient.put(`/events/${eventId}`, updates);
+}
+
+export function deleteEvent(eventId) {
+  return apiClient.delete(`/events/${eventId}`);
+}

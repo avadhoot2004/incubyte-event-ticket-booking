@@ -7,6 +7,8 @@ import LoginPage from './pages/LoginPage.jsx';
 import RegisterPage from './pages/RegisterPage.jsx';
 import HomePage from './pages/HomePage.jsx';
 import EventDetailsPage from './pages/EventDetailsPage.jsx';
+import MyBookingsPage from './pages/MyBookingsPage.jsx';
+import AdminDashboardPage from './pages/AdminDashboardPage.jsx';
 
 function PlaceholderPage({ title }) {
   return (
@@ -43,7 +45,7 @@ export default function App() {
             path="/my-bookings"
             element={
               <ProtectedRoute>
-                <PlaceholderPage title="My Bookings" />
+                <MyBookingsPage />
               </ProtectedRoute>
             }
           />
@@ -51,7 +53,7 @@ export default function App() {
             path="/admin"
             element={
               <AdminRoute>
-                <PlaceholderPage title="Admin Dashboard" />
+                <AdminDashboardPage />
               </AdminRoute>
             }
           />
