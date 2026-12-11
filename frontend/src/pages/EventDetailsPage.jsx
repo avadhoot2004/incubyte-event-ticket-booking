@@ -1,12 +1,14 @@
 import { useEffect, useRef, useState } from 'react';
-import { Link, useLocation, useParams } from 'react-router-dom';
+import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { getEvents } from '../api/eventApi.js';
 import { bookTickets } from '../api/bookingApi.js';
 import { formatISTDateTime, hasEventStarted } from '../utils/dateTime.js';
+import { clearStaleEvent, isEventStale } from '../utils/staleEvents.js';
 
 export default function EventDetailsPage() {
   const { id } = useParams();
   const location = useLocation();
+  const navigate = useNavigate();
   const stateEvent = location.state?.event;
   const matchedStateEvent =
     stateEvent && stateEvent.id === id ? stateEvent : null;
@@ -21,15 +23,21 @@ export default function EventDetailsPage() {
   const [bookingError, setBookingError] = useState('');
   const [bookingConfirmation, setBookingConfirmation] = useState(null);
   const bookingRequestIdRef = useRef(0);
+  const prevIdRef = useRef(id);
 
   useEffect(() => {
-    bookingRequestIdRef.current += 1;
-    setTicketsInput('1');
-    setIsBooking(false);
-    setBookingError('');
-    setBookingConfirmation(null);
+    if (prevIdRef.current !== id) {
+      prevIdRef.current = id;
+      bookingRequestIdRef.current += 1;
+      setTicketsInput('1');
+      setIsBooking(false);
+      setBookingError('');
+      setBookingConfirmation(null);
+    }
 
-    if (matchedStateEvent) {
+    const shouldRefreshStaleState = Boolean(matchedStateEvent) && isEventStale(id);
+
+    if (matchedStateEvent && !shouldRefreshStaleState) {
       setEvent(matchedStateEvent.isDeleted ? null : matchedStateEvent);
       setIsLoading(false);
       setError('');
@@ -38,12 +46,15 @@ export default function EventDetailsPage() {
       };
     }
 
+    bookingRequestIdRef.current += 1;
     let isMounted = true;
 
     async function loadEvent() {
-      setIsLoading(true);
+      if (!matchedStateEvent) {
+        setIsLoading(true);
+        setEvent(null);
+      }
       setError('');
-      setEvent(null);
 
       try {
         const data = await getEvents();
@@ -51,12 +62,24 @@ export default function EventDetailsPage() {
 
         const list = Array.isArray(data) ? data : data?.events ?? [];
         const found = list.find((item) => item.id === id);
+        const validEvent = found && !found.isDeleted ? found : null;
 
-        setEvent(found && !found.isDeleted ? found : null);
+        setEvent(validEvent);
+        if (shouldRefreshStaleState) {
+          clearStaleEvent(id);
+          if (validEvent) {
+            navigate(location.pathname, {
+              replace: true,
+              state: { ...location.state, event: validEvent },
+            });
+          }
+        }
       } catch (err) {
         if (!isMounted) return;
-        setError(err?.message || 'Unable to load event details');
-        setEvent(null);
+        if (!matchedStateEvent) {
+          setError(err?.message || 'Unable to load event details');
+          setEvent(null);
+        }
       } finally {
         if (isMounted) {
           setIsLoading(false);
@@ -162,16 +185,20 @@ export default function EventDetailsPage() {
       }
 
       const booking = result?.booking ?? result;
+      const updatedEvent = {
+        ...event,
+        seatsAvailable: Math.max(0, Number(event.seatsAvailable) - qty),
+      };
       setBookingConfirmation(booking);
-      setEvent((prev) =>
-        prev
-          ? {
-              ...prev,
-              seatsAvailable: Math.max(0, Number(prev.seatsAvailable) - qty),
-            }
-          : prev
-      );
+      setEvent(updatedEvent);
       setTicketsInput('1');
+      clearStaleEvent(event.id);
+      if (location.state?.event?.id === event.id) {
+        navigate(location.pathname, {
+          replace: true,
+          state: { ...location.state, event: updatedEvent },
+        });
+      }
     } catch (err) {
       if (bookingRequestIdRef.current !== requestId) {
         return;

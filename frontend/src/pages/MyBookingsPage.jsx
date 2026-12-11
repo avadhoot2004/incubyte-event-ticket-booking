@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { cancelBooking, getMyBookings } from '../api/bookingApi.js';
 import { formatISTDateTime, hasEventStarted } from '../utils/dateTime.js';
+import { markEventStale } from '../utils/staleEvents.js';
 
 export default function MyBookingsPage() {
   const [bookings, setBookings] = useState([]);
@@ -49,6 +50,11 @@ export default function MyBookingsPage() {
     try {
       const result = await cancelBooking(bookingId);
       const updated = result?.booking ?? result;
+      const targetBooking = bookings.find((item) => item.id === bookingId);
+      const affectedEventId =
+        updated?.eventId ?? targetBooking?.eventId ?? targetBooking?.event?.id;
+      markEventStale(affectedEventId);
+
       setBookings((prev) =>
         prev.map((item) =>
           item.id === bookingId
