@@ -58,7 +58,7 @@ describe('HomePage', () => {
   });
 
   it('fetches and renders events from getEvents on mount', async () => {
-    eventApi.getEvents.mockResolvedValueOnce(sampleEvents);
+    eventApi.getEvents.mockResolvedValueOnce({ events: sampleEvents });
 
     renderHomePage();
 
@@ -68,7 +68,7 @@ describe('HomePage', () => {
   });
 
   it('renders empty state when no events are returned', async () => {
-    eventApi.getEvents.mockResolvedValueOnce([]);
+    eventApi.getEvents.mockResolvedValueOnce({ events: [] });
 
     renderHomePage();
 
@@ -85,8 +85,8 @@ describe('HomePage', () => {
 
   it('searches with combined filters via eventApi.searchEvents and resets via eventApi.getEvents', async () => {
     const user = userEvent.setup();
-    eventApi.getEvents.mockResolvedValue(sampleEvents);
-    eventApi.searchEvents.mockResolvedValueOnce([sampleEvents[0]]);
+    eventApi.getEvents.mockResolvedValue({ events: sampleEvents });
+    eventApi.searchEvents.mockResolvedValueOnce({ events: [sampleEvents[0]] });
 
     renderHomePage();
 
@@ -121,7 +121,7 @@ describe('HomePage', () => {
 
   it('displays loading state while search request is pending', async () => {
     const user = userEvent.setup();
-    eventApi.getEvents.mockResolvedValueOnce(sampleEvents);
+    eventApi.getEvents.mockResolvedValueOnce({ events: sampleEvents });
     eventApi.searchEvents.mockImplementationOnce(() => new Promise(() => {}));
 
     renderHomePage();
@@ -136,8 +136,8 @@ describe('HomePage', () => {
 
   it('displays empty state when search returns an empty array', async () => {
     const user = userEvent.setup();
-    eventApi.getEvents.mockResolvedValueOnce(sampleEvents);
-    eventApi.searchEvents.mockResolvedValueOnce([]);
+    eventApi.getEvents.mockResolvedValueOnce({ events: sampleEvents });
+    eventApi.searchEvents.mockResolvedValueOnce({ events: [] });
 
     renderHomePage();
 
@@ -151,7 +151,7 @@ describe('HomePage', () => {
 
   it('displays error state when search request rejects', async () => {
     const user = userEvent.setup();
-    eventApi.getEvents.mockResolvedValueOnce(sampleEvents);
+    eventApi.getEvents.mockResolvedValueOnce({ events: sampleEvents });
     eventApi.searchEvents.mockRejectedValueOnce(new Error('Search failed'));
 
     renderHomePage();
