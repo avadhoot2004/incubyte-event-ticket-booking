@@ -139,4 +139,17 @@ describe('Unit 2 — apiClient', () => {
     });
     expect(onUnauthorized).toHaveBeenCalledTimes(1);
   });
+
+  it('normalizes fetch network failures into ApiError with code NETWORK_ERROR', async () => {
+    global.fetch.mockRejectedValueOnce(new TypeError('Failed to fetch'));
+
+    const client = createApiClient({ baseUrl: '/api' });
+
+    await expect(client.get('/events')).rejects.toMatchObject({
+      name: 'ApiError',
+      status: 0,
+      code: 'NETWORK_ERROR',
+      message: 'Network error: unable to reach the server',
+    });
+  });
 });
