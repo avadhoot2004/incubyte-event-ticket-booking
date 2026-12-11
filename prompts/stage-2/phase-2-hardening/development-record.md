@@ -117,7 +117,7 @@
 - **Command & Actual Outcome (`npx vitest run tests/integration/events.test.js`):**
   - No RED state observed; both new tests passed immediately (`1 test file passed (1), 16 tests passed (16)` in `6.36s`).
   - **Production Files Changed:** None (`event.service.js` already enforces both rules).
-- **Actual Commit:** *(Pending user execution)*
+- **Actual Commit:** `36ce29c` (`test(events): add PUT duplicate eventCode and soft-deleted event edge-case tests`)
 
 ---
 
@@ -128,4 +128,4 @@
 - **Unit C (Concurrent Cancellation Test):** Completed and committed (`e56d30e`).
 - **Unit D (Transaction Rollback Test):** Completed and committed (`b5684f1`).
 - **Unit E (Event Search Validation Tests):** Completed and committed (`d58404d`).
-- **Unit F (Event Update Edge Cases):** Tests implemented and passing (`16/16`); ready for commit.
+- **Unit F (Event Update Edge Cases):** Completed and committed (`36ce29c`).
