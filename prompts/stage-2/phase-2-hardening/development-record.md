@@ -91,14 +91,29 @@
   - The new test passed immediately on first execution (`9 passed (9)` in `5.39s` across `tests/integration/bookings.test.js`).
   - **Reason:** Existing `bookTickets` in `backend/src/modules/bookings/booking.service.js` executes both the atomic seat decrement and `Booking.create` inside the same `session.withTransaction()` block on `MongoMemoryReplSet`.
   - **Separate GREEN Commit:** Not applicable; only the test-coverage commit is needed.
+- **Actual Commit:** `b5684f1`
+
+---
+
+## 7. Logical Unit E — Event Search Validation Tests (Completed — Coverage Improvement)
+
+- **Tests Added (`backend/tests/integration/events.test.js`):**
+  1. `filters events on or after startDate` (`200`, includes matching boundary date).
+  2. `filters events on or before endDate` (`200`, includes matching boundary date).
+  3. `rejects invalid price range (minPrice > maxPrice) with 400 VALIDATION_ERROR`.
+  4. `rejects invalid date range (startDate > endDate) with 400 VALIDATION_ERROR`.
+- **Command & Actual Outcome (`npx vitest run tests/integration/events.test.js`):**
+  - No RED state observed; all 4 new tests passed immediately (`1 test file passed (1), 14 tests passed (14)` in `6.61s`).
+  - **Production Files Changed:** None (`event.validation.js` and `event.service.js` already enforce all four behaviors).
 - **Actual Commit:** *(Pending user execution)*
 
 ---
 
-## 7. Current Status
+## 8. Current Status
 
 - **Unit A (Admin Seed Collision Handling):** Completed and committed (`4f28105`).
 - **Unit B (JWT Secret Validation):** Completed and committed (`605b25b`).
 - **Unit C (Concurrent Cancellation Test):** Completed and committed (`e56d30e`).
-- **Unit D (Transaction Rollback Test):** Test implemented and passing (`9/9`); ready for commit.
-- **Units E–F:** Pending.
+- **Unit D (Transaction Rollback Test):** Completed and committed (`b5684f1`).
+- **Unit E (Event Search Validation Tests):** Tests implemented and passing (`14/14`); ready for commit.
+- **Unit F:** Pending.

@@ -181,6 +181,70 @@ describe('Module C — Event Management & Search', () => {
       expect(res.body.data.events).toHaveLength(1);
       expect(res.body.data.events[0].eventCode).toBe('CON-1');
     });
+
+    it('filters events on or after startDate', async () => {
+      const earlierDate = futureIso(10);
+      const laterDate = futureIso(40);
+      await Event.create([
+        { ...validEventPayload(), eventCode: 'EARLY-1', dateTime: earlierDate },
+        { ...validEventPayload(), eventCode: 'LATE-1', dateTime: laterDate },
+      ]);
+
+      const res = await request(app)
+        .get(`/api/events/search?startDate=${encodeURIComponent(laterDate)}`)
+        .set('Authorization', `Bearer ${userToken}`);
+
+      expect(res.status).toBe(200);
+      expect(res.body.success).toBe(true);
+      expect(res.body.data.events).toHaveLength(1);
+      expect(res.body.data.events[0].eventCode).toBe('LATE-1');
+    });
+
+    it('filters events on or before endDate', async () => {
+      const earlierDate = futureIso(10);
+      const laterDate = futureIso(40);
+      await Event.create([
+        { ...validEventPayload(), eventCode: 'EARLY-2', dateTime: earlierDate },
+        { ...validEventPayload(), eventCode: 'LATE-2', dateTime: laterDate },
+      ]);
+
+      const res = await request(app)
+        .get(`/api/events/search?endDate=${encodeURIComponent(earlierDate)}`)
+        .set('Authorization', `Bearer ${userToken}`);
+
+      expect(res.status).toBe(200);
+      expect(res.body.success).toBe(true);
+      expect(res.body.data.events).toHaveLength(1);
+      expect(res.body.data.events[0].eventCode).toBe('EARLY-2');
+    });
+
+    it('rejects invalid price range (minPrice > maxPrice) with 400 VALIDATION_ERROR', async () => {
+      const res = await request(app)
+        .get('/api/events/search?minPrice=1000&maxPrice=500')
+        .set('Authorization', `Bearer ${userToken}`);
+
+      expect(res.status).toBe(400);
+      expect(res.body).toMatchObject({
+        success: false,
+        error: { code: 'VALIDATION_ERROR' },
+      });
+      expect(res.body.message).toBeTypeOf('string');
+    });
+
+    it('rejects invalid date range (startDate > endDate) with 400 VALIDATION_ERROR', async () => {
+      const start = futureIso(48);
+      const end = futureIso(24);
+      const res = await request(app)
+        .get(`/api/events/search?startDate=${encodeURIComponent(start)}&endDate=${encodeURIComponent(end)}`)
+        .set('Authorization', `Bearer ${userToken}`);
+
+      expect(res.status).toBe(400);
+      expect(res.body).toMatchObject({
+        success: false,
+        error: { code: 'VALIDATION_ERROR' },
+      });
+      expect(res.body.message).toBeTypeOf('string');
+    });
   });
 
   describe('PUT /api/events/:id, DELETE /api/events/:id, POST /api/events/:id/add-seats', () => {
