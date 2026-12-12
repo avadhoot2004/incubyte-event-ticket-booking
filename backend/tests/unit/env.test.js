@@ -1,5 +1,11 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 
+vi.mock('dotenv', () => ({
+  default: {
+    config: vi.fn(),
+  },
+}));
+
 describe('Module A/B — Environment & JWT Secret Validation', () => {
   const originalEnv = { ...process.env };
 

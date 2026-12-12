@@ -120,6 +120,35 @@ describe('App Integration — Auth, Booking & Admin Flows', () => {
       expect(await screen.findByRole('heading', { name: /sign in|login/i })).toBeInTheDocument();
       expect(localStorage.getItem(AUTH_STORAGE_KEY)).toBeNull();
     });
+
+    it('sends Authorization Bearer token on initial GET /events under StrictMode when session is persisted', async () => {
+      setPersistedUser('admin');
+
+      global.fetch.mockImplementation((url) => {
+        if (url.endsWith('/events')) {
+          return jsonResponse(200, { success: true, data: { events: [] } });
+        }
+        return jsonResponse(404, { success: false, message: 'Not found' });
+      });
+
+      render(
+        <StrictMode>
+          <MemoryRouter initialEntries={['/']}>
+            <App />
+          </MemoryRouter>
+        </StrictMode>
+      );
+
+      await waitFor(() => {
+        const eventsCalls = global.fetch.mock.calls.filter(([url]) =>
+          url.endsWith('/events')
+        );
+        expect(eventsCalls.length).toBeGreaterThanOrEqual(1);
+        for (const [, options] of eventsCalls) {
+          expect(options?.headers?.Authorization).toBe('Bearer jwt-valid-token');
+        }
+      });
+    });
   });
 
   describe('Booking Integration', () => {

@@ -1,4 +1,4 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
+import { createContext, useCallback, useContext, useMemo, useRef, useState } from 'react';
 import { apiClient } from '../api/apiClient.js';
 import { login as loginApi, register as registerApi } from '../api/authApi.js';
 
@@ -73,18 +73,12 @@ export function AuthProvider({ children }) {
     }
   }, []);
 
-  useEffect(() => {
-    apiClient.configure({
-      getToken: () => tokenRef.current,
-      onUnauthorized: clearSession,
-    });
-    return () => {
-      apiClient.configure({
-        getToken: () => null,
-        onUnauthorized: null,
-      });
-    };
-  }, [clearSession]);
+  // Configure apiClient synchronously before child effects run so initial
+  // requests (and React StrictMode remounts) always read the active token.
+  apiClient.configure({
+    getToken: () => tokenRef.current,
+    onUnauthorized: clearSession,
+  });
 
   const login = useCallback(
     async (credentials) => {
