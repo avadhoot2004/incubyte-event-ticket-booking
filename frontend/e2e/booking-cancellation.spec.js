@@ -29,7 +29,10 @@ test.describe('E2E — Customer Booking, Cancellation & Seat Restoration', () =>
     await page.getByRole('button', { name: 'Logout' }).click();
 
     // 2. Customer registers and navigates to event details
-    await page.getByRole('link', { name: 'Register' }).click();
+    await page
+      .getByRole('navigation', { name: 'Main navigation' })
+      .getByRole('link', { name: 'Register' })
+      .click();
     await page.getByLabel('Full Name').fill('E2E Booker');
     await page.getByLabel('Email').fill(customerEmail);
     await page.getByLabel('Password', { exact: true }).fill('CustomerPass123!');
