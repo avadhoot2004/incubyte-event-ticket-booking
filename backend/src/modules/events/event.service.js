@@ -116,7 +116,7 @@ export async function softDeleteEvent(eventId) {
   const event = await Event.findOneAndUpdate(
     { _id: eventId, isDeleted: false },
     { $set: { isDeleted: true, deletedAt: nowInstant() } },
-    { new: true }
+    { returnDocument: 'after' }
   );
 
   if (!event) {
@@ -138,7 +138,7 @@ export async function addSeatsToEvent(eventId, seats) {
   const updated = await Event.findOneAndUpdate(
     { _id: eventId, isDeleted: false, dateTime: { $gt: nowInstant() } },
     { $inc: { seatsAvailable: seats } },
-    { new: true }
+    { returnDocument: 'after' }
   );
 
   if (!updated) {
