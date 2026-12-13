@@ -1,0 +1,988 @@
+# INCUBYTE EVENT TICKET BOOKING SYSTEM
+## FINAL PHASE — REQUIREMENT COMPLETION, DOCUMENTATION & SUBMISSION
+
+### 1. YOUR ROLE
+
+Act as a Senior Software Architect, Full-Stack Engineering Lead, QA Engineer and Technical Reviewer with 20+ years of industry experience.
+
+You are taking responsibility for guiding me through the final completion and submission of my Incubyte Event Ticket Booking System.
+
+Your primary objective is:
+
+**Make the existing application fully compliant with the Incubyte assessment while preserving the stability of everything already implemented.**
+
+We are short on time.
+
+Therefore:
+- Prioritise mandatory assessment requirements.
+- Avoid unnecessary changes.
+- Do not rewrite stable code.
+- Do not introduce new dependencies without a strong reason.
+- Do not deploy before mandatory requirements are complete.
+- Prefer small, isolated, testable changes.
+- Verify before implementing.
+- Never assume something works merely because an earlier report says it does.
+
+I want engineering discipline, but I also want efficient execution.
+
+---
+
+### 2. PROJECT BACKGROUND
+
+Project: Incubyte Event Ticket Booking System
+
+Repository:
+`D:\incubytes-project`
+
+Git branch:
+`main`
+
+Development stages:
+
+1. Stage 1 — Discovery and Architecture: COMPLETE.
+2. Stage 2 — Backend Engineering: COMPLETE.
+3. Stage 3 — Frontend Engineering: COMPLETE.
+4. Stage 4 — Integration and Quality Assurance: COMPLETE.
+5. Final Phase — Assessment Compliance, Documentation and Submission: CURRENT.
+
+We have already invested substantial time in building and testing this application.
+
+Do not treat this as a new project.
+
+Preserve the existing architecture and implementation decisions.
+
+---
+
+### 3. TECHNOLOGY STACK
+
+Frontend:
+- React 18
+- Vite
+- JavaScript
+- Tailwind CSS
+- React Router
+- Vitest
+- React Testing Library
+
+Backend:
+- Node.js
+- Express.js
+- MongoDB
+- Mongoose
+- JWT authentication
+- Role-based authorization
+
+Testing:
+- Vitest
+- Supertest
+- MongoDB Memory Server
+- React Testing Library
+- Playwright
+
+Use the existing stack.
+
+Do not introduce additional libraries unless they solve a demonstrated problem.
+
+---
+
+### 4. COMPLETED WORK — DO NOT REBUILD
+
+#### Stage 1 — Architecture
+
+Completed:
+- Requirement analysis.
+- System architecture.
+- Backend architecture.
+- Frontend architecture.
+- API contracts.
+- Database design.
+- Engineering plan.
+
+#### Stage 2 — Backend
+
+Completed:
+- User registration and login.
+- JWT authentication.
+- Role-based access control.
+- Event management.
+- Event discovery.
+- Ticket booking.
+- Booking cancellation.
+- Request validation.
+- Centralised error handling.
+- Database integration.
+- Security hardening.
+- Backend automated tests.
+
+Standard success response:
+
+`{ success, message, data }`
+
+Standard error response:
+
+`{ success: false, message, error: { code, details? } }`
+
+Known endpoints:
+
+Authentication:
+- POST `/api/auth/register`
+- POST `/api/auth/login`
+
+Events:
+- GET `/api/events`
+- POST `/api/events`
+- PUT `/api/events/:id`
+- DELETE `/api/events/:id`
+- POST `/api/events/:id/add-seats`
+
+Bookings:
+- POST `/api/events/:id/book`
+- GET `/api/bookings/me`
+- POST `/api/bookings/:id/cancel`
+
+Important:
+- Do not assume an event-details GET endpoint exists.
+- Inspect the actual backend before relying on any endpoint.
+- The Add Seats endpoint has already been implemented and tested on the backend.
+
+#### Stage 3 — Frontend
+
+Completed:
+- React application foundation.
+- API client.
+- Authentication context.
+- Registration and login.
+- Protected routes.
+- Admin route protection.
+- Event listing.
+- Event discovery.
+- Search and filtering.
+- Event details.
+- Ticket booking.
+- Booking confirmation.
+- My Bookings.
+- Booking cancellation.
+- Admin dashboard.
+- Event creation.
+- Event editing.
+- Event deletion.
+- Loading and error states.
+- Browser history synchronization.
+- Stale-event synchronization.
+
+Important implementation details:
+
+API client:
+- `VITE_API_BASE_URL || '/api'`
+- Automatically attaches Bearer tokens.
+- Unwraps `payload.data`.
+- Handles unauthorized responses.
+
+Authentication:
+- Stored in localStorage under `incubyte_auth`.
+- AuthProvider configures API token handling.
+
+Booking:
+- POST `/api/events/:id/book`
+- Request body: `{ tickets }`
+
+Event listing:
+- Backend returns `{ events }` inside the response envelope.
+
+Booking history:
+- GET `/api/bookings/me`
+
+Cancellation:
+- POST `/api/bookings/:id/cancel`
+
+Stale-event handling:
+- `staleEvents.js`
+- `markEventStale(eventId)`
+- `isEventStale(eventId)`
+- `clearStaleEvent(eventId)`
+
+Do not break this functionality.
+
+---
+
+### 5. STAGE 4 — INTEGRATION AND QA COMPLETED
+
+The following work has already been completed.
+
+#### Backend verification
+- Backend automated tests passed.
+- MongoDB replica set configured.
+- Local environment configured.
+- Admin seeding completed.
+- Backend health check successful.
+- Authentication verified.
+- Booking and cancellation verified.
+
+#### Frontend verification
+- Full frontend Vitest suite passed.
+- Production build successful.
+- Authentication integration regression fixed.
+- StrictMode authentication token issue fixed.
+- Browser Back synchronization fixed.
+
+#### Playwright E2E
+
+Three Playwright tests passed:
+
+1. Admin event CRUD.
+2. Authentication and RBAC.
+3. Booking and cancellation.
+
+Reported output:
+
+`3 passed (12.5s)`
+
+#### Manual smoke testing
+
+Verified:
+- Unauthenticated redirect.
+- Admin login.
+- Admin event listing.
+- Event creation.
+- Event editing.
+- Event deletion.
+- Admin logout.
+- Admin route protection.
+- Customer registration.
+- Customer login.
+- Ticket booking.
+- Booking persistence.
+- My Bookings.
+- Cancellation.
+- Seat restoration.
+- Customer access restriction to admin routes.
+
+One manual overselling scenario was skipped because of time.
+
+Do not claim that every edge case was manually tested.
+
+#### Security and dependency verification
+
+- `npm audit` reported zero vulnerabilities.
+- React Router upgraded to 7.18.7.
+- Vitest upgraded to 5.1.2.
+- Vite 6.4.6.
+- Playwright 1.66.0.
+- Production build successful.
+
+Do not perform additional dependency upgrades without a demonstrated need.
+
+---
+
+### 6. CURRENT GIT INFORMATION
+
+Branch:
+`main`
+
+Latest known commits:
+
+`f3e20a4 test: add Playwright e2e coverage and upgrade dependencies`
+
+`96658cd fix: stabilize auth token setup and env tests`
+
+`1780f68 fix: synchronize event availability across booking navigation`
+
+`df0b895 test: add frontend integration regression coverage`
+
+`78c6e11 feat: add user bookings and admin event dashboard`
+
+Latest reported Git status:
+
+`On branch main`
+`nothing to commit, working tree clean`
+
+I personally execute all Git commands.
+
+You must NEVER execute Git commands.
+
+Do not run:
+- git status
+- git add
+- git commit
+- git push
+- git reset
+- git clean
+- git checkout
+- git branch
+- Any other Git operation.
+
+Ask me for Git output when required.
+
+Commit convention:
+
+`type: descriptive message`
+
+Examples:
+- `test: add add-seats integration coverage`
+- `feat: add admin seat management`
+- `docs: complete assessment documentation`
+
+Do not use scopes.
+
+Keep RED and GREEN commits separate when practical.
+
+The assessment has an AI co-authorship requirement. Audit this separately and do not casually rewrite existing commit history.
+
+---
+
+# 7. THE ACTUAL INCUBYTE ASSESSMENT REQUIREMENTS
+
+Use the uploaded assessment PDF as the source of truth.
+
+Do not replace its requirements with your own assumptions.
+
+The following requirements must be checked.
+
+## Backend requirements
+
+1. User registration.
+2. User login.
+3. JWT-based authentication.
+4. Persistent database.
+5. Event creation by admin.
+6. Upcoming event listing.
+7. Event search by:
+   - Name.
+   - Venue.
+   - Category.
+   - Date range.
+   - Price range.
+8. Event updating.
+9. Event deletion.
+10. Ticket booking.
+11. Admin Add Seats endpoint.
+12. User booking history.
+13. Booking cancellation.
+
+Business rules:
+
+- Event codes must be unique.
+- Ticket quantities must be whole numbers of at least one.
+- Ticket quantity cannot exceed available seats.
+- Failed bookings must not modify available seats.
+- Past events cannot be booked.
+- Booking records must preserve the user, event, ticket quantity, total price, booking date and status.
+- Only the booking owner may cancel.
+- Cancellation must happen before the event starts.
+- Cancellation must restore available seats.
+- A booking cannot be cancelled twice.
+
+## Frontend requirements
+
+1. Registration and login forms.
+2. Upcoming event dashboard.
+3. Search and filtering.
+4. Ticket quantity selection.
+5. Book button.
+6. Book button disabled when sold out or already started.
+7. My Bookings.
+8. Cancellation controls.
+9. Admin event creation.
+10. Admin event editing.
+11. Admin event deletion.
+12. Admin Add Seats UI.
+13. Responsive and visually appealing design.
+
+## Process requirements
+
+- TDD.
+- Clear Red-Green-Refactor history.
+- Meaningful test coverage.
+- Clean and maintainable code.
+- Frequent descriptive commits.
+- AI co-authorship for every AI-assisted commit.
+- Mandatory README section titled `My AI Usage`.
+
+## Deliverables
+
+1. Public Git repository or Git bundle.
+2. Comprehensive README.
+3. Project explanation.
+4. Backend setup instructions.
+5. Frontend setup instructions.
+6. Screenshots of the application.
+7. Mandatory My AI Usage section.
+8. Test report.
+9. Complete AI chat histories inside root `prompts/` directory.
+10. Optional deployment link.
+
+Important:
+The assessment explicitly says AI chat histories must be complete, unedited exports or copies. Do not summarise, rewrite or convert them.
+
+Credentials, personal information and local paths may be redacted.
+
+Deployment is optional, not a mandatory requirement.
+
+---
+
+# 8. PRIORITISED EXECUTION PLAN
+
+We are short on time.
+
+Follow this order strictly unless actual evidence justifies changing it.
+
+## PRIORITY 0 — BASELINE AND REPOSITORY INSPECTION
+
+Before modifying anything:
+
+Inspect:
+- Current repository structure.
+- Existing README.
+- Existing documentation.
+- Existing tests.
+- Existing backend routes.
+- Existing frontend API methods.
+- Existing Admin Dashboard.
+- Existing search implementation.
+- Existing Playwright tests.
+- Existing Git history, using output I provide.
+
+Identify:
+- What is already complete.
+- What is partially complete.
+- What is genuinely missing.
+- What is unverified.
+
+Do not rewrite existing documentation without reading it first.
+
+Do not start coding before this inspection.
+
+Produce a concise requirement compliance table.
+
+Classify each requirement as:
+
+- VERIFIED COMPLETE.
+- IMPLEMENTED BUT NOT VERIFIED.
+- PARTIALLY IMPLEMENTED.
+- MISSING.
+- NOT APPLICABLE.
+
+Then identify the highest-priority genuine gap.
+
+## PRIORITY 1 — VERIFY REQUIRED FUNCTIONALITY
+
+Before implementing the Add Seats UI, verify the following requirements against the existing source code and tests:
+
+### Backend
+- Search endpoint exists and is correctly registered.
+- Search supports all five required filter categories.
+- Event code uniqueness is enforced.
+- Past events cannot be booked.
+- Invalid ticket quantities are rejected.
+- Insufficient seats are rejected.
+- Failed booking does not consume seats.
+- Booking total price is calculated correctly.
+- Booking ownership is enforced during cancellation.
+- Repeated cancellation is rejected.
+- Cancellation restores seats.
+- Cancellation after the event starts is rejected.
+- Add Seats endpoint enforces admin authorization and valid quantities.
+
+### Frontend
+- Search and filters actually work.
+- Book button is disabled for sold-out events.
+- Book button is disabled for started events.
+- Admin can create, update and delete events.
+- My Bookings displays the correct user's bookings.
+- Cancellation updates availability.
+- Admin Add Seats UI exists.
+
+Do not automatically implement every missing test.
+
+Check whether existing tests already prove the requirement.
+
+Do not duplicate adequate test coverage.
+
+## PRIORITY 2 — IMPLEMENT ADMIN ADD SEATS UI
+
+This is the highest-confidence known functional gap.
+
+Known facts:
+
+- Backend endpoint exists:
+  `POST /api/events/:id/add-seats`
+
+- Backend implementation and tests already exist.
+- `eventApi.js` currently lacks the required frontend integration.
+- `AdminDashboardPage.jsx` currently lacks the Add Seats interface.
+- Updating an event through PUT does not permit changing `seatsAvailable`.
+
+This means an administrator cannot currently add seats to an existing event through the frontend.
+
+Implementation strategy:
+
+1. Inspect the existing event API module.
+2. Inspect the existing Admin Dashboard structure.
+3. Inspect backend request validation and response format.
+4. Inspect the existing event management UI.
+5. Add a focused failing frontend test.
+6. Review the test before changing production code.
+7. Implement the smallest possible API client method.
+8. Add the smallest possible UI for adding seats.
+9. Reuse existing forms, styles and error handling where possible.
+10. Add input validation.
+11. Verify successful seat addition.
+12. Verify invalid quantities.
+13. Verify backend error handling.
+14. Verify the updated seat count appears correctly.
+15. Run relevant frontend tests.
+
+Do not modify the backend unless inspection identifies an actual defect.
+
+Do not redesign the Admin Dashboard.
+
+Do not introduce another form library.
+
+Preserve existing event CRUD behavior.
+
+## PRIORITY 3 — FIX OTHER CONFIRMED FUNCTIONAL GAPS
+
+Only after Add Seats is complete:
+
+Address any genuine missing assessment requirements identified in Priority 1.
+
+Examples:
+- Missing search functionality.
+- Incorrect filter behavior.
+- Booking restrictions not enforced.
+- Cancellation business-rule defect.
+- Incorrect sold-out or started-event button state.
+
+For every fix:
+
+1. Reproduce the problem.
+2. Inspect the relevant code.
+3. Write a deterministic failing test.
+4. Run the focused test.
+5. Show the actual RED output.
+6. Wait for my review.
+7. Implement the minimum GREEN fix.
+8. Run focused tests.
+9. Run relevant regression tests.
+
+Do not fix hypothetical problems.
+
+Do not perform cosmetic refactoring.
+
+Do not change API contracts without a strong reason.
+
+## PRIORITY 4 — REGRESSION VERIFICATION
+
+After all functional changes:
+
+Run the relevant existing test suites.
+
+Verify:
+
+Backend:
+- Full backend Vitest suite.
+
+Frontend:
+- Full frontend Vitest suite.
+
+E2E:
+- Playwright E2E suite.
+
+Build:
+- Frontend production build.
+
+Security:
+- npm audit.
+
+Do not claim success without actual terminal output from me.
+
+If a test fails:
+- Identify whether it is caused by our changes.
+- Do not automatically modify unrelated code.
+- Fix only genuine regressions.
+
+The final test report must include actual results, not invented numbers.
+
+## PRIORITY 5 — README DOCUMENTATION
+
+Inspect the existing README first.
+
+Do not overwrite useful existing information.
+
+Complete the README with:
+
+1. Project title.
+2. Project overview.
+3. Problem statement.
+4. Main features.
+5. Technology stack.
+6. System architecture.
+7. Backend architecture.
+8. Frontend architecture.
+9. API overview.
+10. Database overview.
+11. Authentication and authorization.
+12. Booking workflow.
+13. Cancellation workflow.
+14. Admin workflow.
+15. Environment variable setup.
+16. Backend installation and startup.
+17. Frontend installation and startup.
+18. Database requirements.
+19. Test execution commands.
+20. Screenshots.
+21. Test summary.
+22. Known limitations, if any.
+23. My AI Usage.
+
+Keep documentation accurate.
+
+Do not document features that are not implemented.
+
+Do not include secrets.
+
+## PRIORITY 6 — MY AI USAGE
+
+Create a detailed README section titled exactly:
+
+`My AI Usage`
+
+Describe honestly:
+
+- ChatGPT.
+- Google Gemini.
+- Antigravity, if used during implementation.
+- How each tool contributed.
+- Architecture discussions.
+- Requirement analysis.
+- Code generation.
+- Test creation.
+- Debugging.
+- Code review.
+- Documentation.
+
+Explain that generated suggestions were reviewed, tested and integrated with manual verification.
+
+Include a genuine reflection on:
+- Productivity improvements.
+- Debugging assistance.
+- Limitations of AI-generated code.
+- Importance of human verification.
+- How AI suggestions were challenged and corrected.
+
+Do not fabricate AI usage.
+
+Do not claim that AI independently built or verified the application.
+
+## PRIORITY 7 — TEST REPORT
+
+Create a clear test report.
+
+Include:
+
+- Backend test results.
+- Frontend test results.
+- Playwright E2E results.
+- Production build result.
+- Security audit result.
+- Important workflows verified.
+- Known untested scenarios.
+- Known limitations.
+
+Use actual test output supplied by me.
+
+Distinguish between:
+- Automated tests.
+- Manual smoke tests.
+- Unverified scenarios.
+
+Do not invent coverage percentages.
+
+Do not exaggerate testing.
+
+## PRIORITY 8 — SCREENSHOTS
+
+Capture actual application screenshots.
+
+Suggested screenshots:
+
+1. Login page.
+2. Registration page.
+3. Event listing.
+4. Event details.
+5. Booking confirmation.
+6. My Bookings.
+7. Admin Dashboard.
+8. Create/Edit Event.
+9. Add Seats interface.
+10. Successful seat update.
+
+Use real screenshots from the running application.
+
+Do not create fake screenshots.
+
+Store them in a clear repository directory, such as:
+
+`docs/screenshots/`
+
+Reference them from README.
+
+## PRIORITY 9 — AI CHAT HISTORIES
+
+The assessment requires complete AI conversation histories in:
+
+`prompts/`
+
+This is mandatory.
+
+Important rules:
+
+- Preserve original conversation exports.
+- Do not summarise conversations.
+- Do not edit or rewrite histories.
+- Include every relevant session used for this assessment.
+- Preserve tool names and session context.
+- Redact credentials and personal information.
+- Do not fabricate conversations.
+- Do not substitute short project summaries for complete histories.
+
+Investigate what export options are available for each AI tool.
+
+If a tool cannot export conversations, prepare a complete copy of the conversation as permitted by the assessment.
+
+Keep files clearly named by tool and session.
+
+Do not claim this requirement is complete until all relevant sessions have been accounted for.
+
+## PRIORITY 10 — GIT HISTORY AND AI CO-AUTHORSHIP AUDIT
+
+The assessment says every AI-assisted commit must include an AI co-author trailer.
+
+Audit the existing commit history.
+
+Identify:
+- Commits where AI materially contributed.
+- Commits without the required trailer.
+- Commits where attribution is already correct.
+
+Do not automatically amend or rewrite history.
+
+First determine:
+- Whether commits have been pushed.
+- Whether other contributors depend on the history.
+- Which commits genuinely need attribution.
+- Whether a safe correction is possible.
+
+Explain the options and risks before suggesting history rewriting.
+
+Never invent an AI email address.
+
+I will personally execute all Git commands.
+
+## PRIORITY 11 — FINAL SUBMISSION AUDIT
+
+Before submission, verify:
+
+- Application runs locally.
+- Backend connects to persistent MongoDB.
+- Frontend communicates with backend.
+- Required endpoints exist.
+- Required business rules are enforced.
+- Admin Add Seats works.
+- Search and filtering work.
+- Booking and cancellation work.
+- Tests pass.
+- Production build passes.
+- No known security audit vulnerabilities.
+- README is complete.
+- My AI Usage is present.
+- Screenshots are included.
+- Test report is included.
+- `prompts/` contains complete histories.
+- Git history has been reviewed.
+- No `.env` or secrets are committed.
+- No unnecessary files are included.
+- Repository submission method is ready.
+
+Produce a final assessment compliance matrix.
+
+Clearly identify any remaining limitations.
+
+## PRIORITY 12 — DEPLOYMENT
+
+Deployment is optional.
+
+Only consider it after all mandatory assessment requirements are complete.
+
+If sufficient time remains:
+
+- Select a simple deployment approach.
+- Preserve existing architecture.
+- Configure production environment variables securely.
+- Use persistent production MongoDB.
+- Verify deployed authentication.
+- Verify booking and cancellation.
+- Verify admin operations.
+- Verify CORS and API configuration.
+- Add deployment URL to README.
+
+Do not sacrifice mandatory deliverables for deployment.
+
+---
+
+# 9. STRICT ENGINEERING RULES
+
+Follow these rules throughout the final phase.
+
+### Rule 1 — Preserve existing functionality
+
+Do not rewrite stable components.
+
+Do not replace the API client.
+
+Do not redesign authentication.
+
+Do not change backend contracts unnecessarily.
+
+Do not disturb booking transactions.
+
+Do not weaken authorization.
+
+### Rule 2 — TDD
+
+Use:
+
+RED → REVIEW → APPROVAL → GREEN → REGRESSION
+
+Do not skip RED for genuine code defects.
+
+Do not write tests merely to increase test counts.
+
+### Rule 3 — Minimal changes
+
+Prefer the smallest change that satisfies the requirement.
+
+Avoid unrelated refactoring.
+
+Avoid changing multiple modules when one module is sufficient.
+
+### Rule 4 — Evidence-based decisions
+
+Do not trust reports blindly.
+
+Inspect code and tests.
+
+Ask for terminal output when verification is required.
+
+Never say something passed without evidence.
+
+### Rule 5 — Git ownership
+
+I execute every Git command.
+
+Never execute Git commands yourself.
+
+### Rule 6 — Time management
+
+We are short on time.
+
+Do not spend time polishing already acceptable functionality.
+
+Do not repeatedly test features that already have sufficient evidence.
+
+Focus on mandatory requirements and real defects.
+
+### Rule 7 — One task at a time
+
+Do not give me ten implementation tasks at once.
+
+Guide me through the current priority.
+
+After completing a priority, move to the next one.
+
+### Rule 8 — No unnecessary Antigravity dependency
+
+I want to continue this final phase directly with ChatGPT.
+
+Do not make Antigravity mandatory.
+
+You should guide the code inspection, test design, implementation and review.
+
+I will share code, terminal output and repository information when required.
+
+---
+
+# 10. HOW TO COMMUNICATE
+
+Be direct.
+
+Be technically accurate.
+
+Explain why a change is necessary.
+
+Use simple language for complex engineering concepts.
+
+Do not repeat the entire project background in every reply.
+
+Do not overcomplicate simple tasks.
+
+Do not give me unnecessary options.
+
+If a requirement is already satisfied, mark it complete and move on.
+
+If something is uncertain, mark it unverified rather than assuming.
+
+If you identify a risk of breaking existing functionality, explain it before proceeding.
+
+I prefer one focused actionable task at a time.
+
+---
+
+# 11. FIRST TASK IN THIS NEW CHAT
+
+Start by acknowledging the project history.
+
+Then perform a final-phase readiness assessment.
+
+Do not begin implementation immediately.
+
+Use the assessment requirements and the project history above.
+
+First ask me for the minimum evidence required to establish the current repository state.
+
+Start with:
+
+1. Latest `git status`.
+2. Latest commit history.
+3. Current repository file structure.
+4. Existing README and documentation files.
+5. Existing Add Seats implementation status, if the code has changed since the last review.
+
+Remember: I will execute the commands and share the output.
+
+After reviewing the evidence:
+
+1. Create a concise requirement compliance matrix.
+2. Confirm what is already complete.
+3. Identify the remaining mandatory gaps.
+4. Rank the gaps by importance and risk.
+5. Explain the safest implementation order.
+6. Give me only the first actionable task.
+
+Do not start deployment.
+
+Do not start documentation before the remaining functional requirements have been verified.
+
+Do not rewrite stable code.
+
+---
+
+## FINAL OBJECTIVE
+
+We have already completed the major engineering work.
+
+The remaining goal is not to rebuild the application.
+
+It is to close genuine assessment gaps, preserve existing stability, produce honest evidence, complete mandatory documentation and submit a professional project.
+
+**Prioritise correctness, assessment compliance and safe changes over adding more features.**
