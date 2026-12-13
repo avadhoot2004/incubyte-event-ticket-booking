@@ -13,6 +13,7 @@ vi.mock('../../src/api/eventApi.js', () => ({
   createEvent: vi.fn(),
   updateEvent: vi.fn(),
   deleteEvent: vi.fn(),
+  addSeats: vi.fn(),
 }));
 
 const sampleEvents = [
@@ -233,5 +234,104 @@ describe('AdminDashboardPage', () => {
     // Delete failure
     await user.click(screen.getByRole('button', { name: /delete/i }));
     expect(await screen.findByText(/forbidden/i)).toBeInTheDocument();
+  });
+
+  it('renders Add Seats control for existing events and validates positive integer input', async () => {
+    const user = userEvent.setup();
+    eventApi.getEvents.mockResolvedValueOnce({ events: sampleEvents });
+
+    renderAdminDashboard('admin');
+    expect(await screen.findByText('Sunburn Arena')).toBeInTheDocument();
+
+    const seatsInput = screen.getByLabelText(/seats to add for sunburn arena/i);
+    const addSeatsButton = screen.getByRole('button', { name: /add seats/i });
+
+    // Empty submission
+    await user.click(addSeatsButton);
+    expect(screen.getByRole('alert')).toHaveTextContent(/positive whole number/i);
+    expect(eventApi.addSeats).not.toHaveBeenCalled();
+
+    // Zero
+    await user.type(seatsInput, '0');
+    await user.click(addSeatsButton);
+    expect(screen.getByRole('alert')).toHaveTextContent(/positive whole number/i);
+    expect(eventApi.addSeats).not.toHaveBeenCalled();
+
+    // Negative integer
+    await user.clear(seatsInput);
+    await user.type(seatsInput, '-5');
+    await user.click(addSeatsButton);
+    expect(screen.getByRole('alert')).toHaveTextContent(/positive whole number/i);
+    expect(eventApi.addSeats).not.toHaveBeenCalled();
+
+    // Decimal
+    await user.clear(seatsInput);
+    await user.type(seatsInput, '2.5');
+    await user.click(addSeatsButton);
+    expect(screen.getByRole('alert')).toHaveTextContent(/positive whole number/i);
+    expect(eventApi.addSeats).not.toHaveBeenCalled();
+  });
+
+  it('adds seats to an event, updates availability, and shows loading state without duplicate submissions', async () => {
+    const user = userEvent.setup();
+    eventApi.getEvents.mockResolvedValueOnce({ events: sampleEvents });
+
+    let resolveAddSeats;
+    eventApi.addSeats.mockImplementationOnce(
+      () =>
+        new Promise((resolve) => {
+          resolveAddSeats = resolve;
+        })
+    );
+
+    renderAdminDashboard('admin');
+    expect(await screen.findByText('Sunburn Arena')).toBeInTheDocument();
+    expect(screen.getByText(/seats:\s*40/i)).toBeInTheDocument();
+
+    const seatsInput = screen.getByLabelText(/seats to add for sunburn arena/i);
+    await user.type(seatsInput, '25');
+
+    const addSeatsButton = screen.getByRole('button', { name: /add seats/i });
+    await user.click(addSeatsButton);
+
+    expect(eventApi.addSeats).toHaveBeenCalledTimes(1);
+    expect(eventApi.addSeats).toHaveBeenCalledWith('evt-1', 25);
+
+    const loadingButton = screen.getByRole('button', { name: /adding\.\.\./i });
+    expect(loadingButton).toBeDisabled();
+    expect(seatsInput).toBeDisabled();
+
+    // Duplicate click while pending should not trigger another API call
+    await user.click(loadingButton);
+    expect(eventApi.addSeats).toHaveBeenCalledTimes(1);
+
+    resolveAddSeats({
+      event: { ...sampleEvents[0], seatsAvailable: 65 },
+    });
+
+    expect(await screen.findByText(/seats:\s*65/i)).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /add seats/i })).toBeEnabled();
+    expect(seatsInput).toHaveValue(null);
+  });
+
+  it('displays API error alert when addSeats fails without hiding the event list', async () => {
+    const user = userEvent.setup();
+    eventApi.getEvents.mockResolvedValueOnce({ events: sampleEvents });
+    eventApi.addSeats.mockRejectedValueOnce(
+      new Error('Cannot add seats to an event that has already started')
+    );
+
+    renderAdminDashboard('admin');
+    expect(await screen.findByText('Sunburn Arena')).toBeInTheDocument();
+
+    const seatsInput = screen.getByLabelText(/seats to add for sunburn arena/i);
+    await user.type(seatsInput, '10');
+    await user.click(screen.getByRole('button', { name: /add seats/i }));
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      /cannot add seats to an event that has already started/i
+    );
+    expect(screen.getByText('Sunburn Arena')).toBeInTheDocument();
+    expect(screen.getByText(/seats:\s*40/i)).toBeInTheDocument();
   });
 });

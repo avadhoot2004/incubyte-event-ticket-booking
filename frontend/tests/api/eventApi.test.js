@@ -5,6 +5,7 @@ import {
   createEvent,
   updateEvent,
   deleteEvent,
+  addSeats,
 } from '../../src/api/eventApi.js';
 import { ApiError } from '../../src/api/apiClient.js';
 
@@ -206,6 +207,29 @@ describe('eventApi', () => {
         expect.objectContaining({ method: 'DELETE' })
       );
       expect(result).toEqual({ id: 'evt-1' });
+    });
+
+    it('addSeats sends POST /events/:id/add-seats with seats payload and returns unwrapped event', async () => {
+      const mockResponse = {
+        event: { id: 'evt-1', seatsAvailable: 125 },
+      };
+
+      global.fetch.mockResolvedValueOnce({
+        ok: true,
+        status: 200,
+        json: async () => ({ success: true, message: 'Seats added', data: mockResponse }),
+      });
+
+      const result = await addSeats('evt-1', 25);
+
+      expect(global.fetch).toHaveBeenCalledWith(
+        expect.stringMatching(/\/events\/evt-1\/add-seats$/),
+        expect.objectContaining({
+          method: 'POST',
+          body: JSON.stringify({ seats: 25 }),
+        })
+      );
+      expect(result).toEqual(mockResponse);
     });
   });
 });

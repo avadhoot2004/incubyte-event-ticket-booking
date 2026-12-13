@@ -39,3 +39,7 @@ export function updateEvent(eventId, updates) {
 export function deleteEvent(eventId) {
   return apiClient.delete(`/events/${eventId}`);
 }
+
+export function addSeats(eventId, seats) {
+  return apiClient.post(`/events/${eventId}/add-seats`, { seats });
+}

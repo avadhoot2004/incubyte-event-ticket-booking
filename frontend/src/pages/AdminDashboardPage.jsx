@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { createEvent, deleteEvent, getEvents, updateEvent } from '../api/eventApi.js';
+import { addSeats, createEvent, deleteEvent, getEvents, updateEvent } from '../api/eventApi.js';
 import { formatISTDateTime } from '../utils/dateTime.js';
 
 const EVENT_CATEGORIES = ['concert', 'conference', 'sports', 'theatre', 'other'];
@@ -39,10 +39,14 @@ export default function AdminDashboardPage() {
   const [editingId, setEditingId] = useState(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [deletingId, setDeletingId] = useState(null);
+  const [seatInputs, setSeatInputs] = useState({});
+  const [addingSeatsId, setAddingSeatsId] = useState(null);
+  const [seatError, setSeatError] = useState('');
 
   const loadEvents = useCallback(async () => {
     setIsLoading(true);
     setError('');
+    setSeatError('');
     try {
       const data = await getEvents();
       const list = Array.isArray(data) ? data : data?.events ?? [];
@@ -167,6 +171,38 @@ export default function AdminDashboardPage() {
       setError(err?.message || 'Failed to delete event');
     } finally {
       setDeletingId(null);
+    }
+  }
+
+  function handleSeatInputChange(eventId, value) {
+    setSeatError('');
+    setSeatInputs((prev) => ({ ...prev, [eventId]: value }));
+  }
+
+  async function handleAddSeats(e, eventId) {
+    e.preventDefault();
+    if (addingSeatsId === eventId) return;
+
+    const rawValue = String(seatInputs[eventId] ?? '').trim();
+    const seats = Number(rawValue);
+    if (!rawValue || !Number.isInteger(seats) || seats < 1) {
+      setSeatError('Seats to add must be a positive whole number.');
+      return;
+    }
+
+    setSeatError('');
+    setAddingSeatsId(eventId);
+    try {
+      const result = await addSeats(eventId, seats);
+      const updatedEvent = result?.event ?? result;
+      setEvents((prev) =>
+        prev.map((item) => (item.id === eventId ? updatedEvent : item))
+      );
+      setSeatInputs((prev) => ({ ...prev, [eventId]: '' }));
+    } catch (err) {
+      setSeatError(err?.message || 'Failed to add seats');
+    } finally {
+      setAddingSeatsId(null);
     }
   }
 
@@ -338,6 +374,15 @@ export default function AdminDashboardPage() {
       <section className="space-y-4">
         <h2 className="text-lg font-semibold text-slate-900">Manage Events</h2>
 
+        {seatError ? (
+          <div
+            role="alert"
+            className="rounded-lg border border-red-200 bg-red-50 p-4 text-sm text-red-700"
+          >
+            {seatError}
+          </div>
+        ) : null}
+
         {isLoading ? (
           <p className="rounded-lg border border-slate-200 bg-white p-6 text-center text-sm text-slate-600">
             Loading events...
@@ -374,7 +419,34 @@ export default function AdminDashboardPage() {
                   </p>
                 </div>
 
-                <div className="flex items-center gap-2">
+                <div className="flex flex-wrap items-center gap-2">
+                  <form
+                    onSubmit={(e) => handleAddSeats(e, event.id)}
+                    noValidate
+                    className="flex items-center gap-2"
+                  >
+                    <label htmlFor={`add-seats-${event.id}`} className="sr-only">
+                      Seats to add for {event.name}
+                    </label>
+                    <input
+                      id={`add-seats-${event.id}`}
+                      type="number"
+                      min="1"
+                      step="1"
+                      placeholder="Seats"
+                      value={seatInputs[event.id] ?? ''}
+                      onChange={(e) => handleSeatInputChange(event.id, e.target.value)}
+                      disabled={addingSeatsId === event.id}
+                      className="w-20 rounded-md border border-slate-300 px-2.5 py-1.5 text-sm focus:border-slate-500 focus:outline-none disabled:cursor-not-allowed disabled:opacity-50"
+                    />
+                    <button
+                      type="submit"
+                      disabled={addingSeatsId === event.id}
+                      className="rounded-md border border-slate-300 bg-white px-3 py-1.5 text-sm font-medium text-slate-700 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50"
+                    >
+                      {addingSeatsId === event.id ? 'Adding...' : 'Add Seats'}
+                    </button>
+                  </form>
                   <button
                     type="button"
                     onClick={() => startEdit(event)}
