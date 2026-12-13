@@ -274,4 +274,4 @@ npm run test:e2e
 - [x] Raw AI session records and project prompts preserved under `prompts/`.
 - [x] Run final frontend Vitest & Playwright E2E suites locally and record test report.
 - [x] Capture and embed genuine application screenshots in `README.md`.
-- [ ] Verify Git commit history (`Red -> Green -> Refactor` and `Co-authored-by` trailers) prior to submission.
+- [x] Verify Git commit history (`Red -> Green -> Refactor` and `Co-authored-by` trailers) prior to submission.
