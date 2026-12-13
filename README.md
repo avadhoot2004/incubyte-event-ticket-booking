@@ -225,12 +225,39 @@ npm run test:e2e
 
 ## 9. Application Screenshots
 
-> **Placeholders:** Genuine screenshots of the running application have not yet been captured and committed to the repository. Replace the placeholders below once captured:
-> - `[Placeholder: Login / Registration Page]`
-> - `[Placeholder: Event Discovery & Search Page]`
-> - `[Placeholder: Event Details & Ticket Booking]`
-> - `[Placeholder: My Bookings & Cancellation]`
-> - `[Placeholder: Admin Dashboard (Create / Edit / Add Seats / Delete)]`
+### Customer Panel
+
+- **Registration Page (`/register`):** Account creation form for standard users.
+  ![Customer Registration Page](screenshots/user_panel/Screenshot%202026-12-13%20162350.png)
+
+- **Event Discovery & Search (`/`):** Upcoming events listing with multi-criteria search and filters.
+  ![Event Discovery and Search Page](screenshots/user_panel/Screenshot%202026-12-13%20162632.png)
+
+- **Event Details & Ticket Booking (`/events/:id`):** Event metadata and ticket quantity selection.
+  ![Event Details and Book Tickets](screenshots/user_panel/Screenshot%202026-12-13%20162640.png)
+
+- **Booking Confirmation (`/events/:id`):** Confirmed booking summary with updated available seat count.
+  ![Booking Confirmation Summary](screenshots/user_panel/Screenshot%202026-12-13%20162647.png)
+
+- **My Bookings (`/my-bookings`):** Reservation history showing confirmed status and cancellation action.
+  ![Customer My Bookings Page](screenshots/user_panel/Screenshot%202026-12-13%20162658.png)
+
+### Admin Panel
+
+- **Sign In Page (`/login`):** Authentication form for users and administrators.
+  ![Sign In Page](screenshots/admin/Screenshot%202026-12-13%20162233.png)
+
+- **Authenticated Home with Admin Navigation (`/`):** Upcoming events view with role-based `Admin` navigation link.
+  ![Admin Authenticated Home Page](screenshots/admin/Screenshot%202026-12-13%20162300.png)
+
+- **Event Listing State (`/`):** Earlier event listing capture showing 10 available seats before Add Seats.
+  ![Event Listing Before Add Seats](screenshots/admin/Screenshot%202026-12-12%20110124.png)
+
+- **My Bookings Empty State (`/my-bookings`):** Empty bookings state when an account has no reservations.
+  ![My Bookings Empty State](screenshots/admin/Screenshot%202026-12-13%20162317.png)
+
+- **Admin Dashboard (`/admin`):** Create Event form and Manage Events list with inline Add Seats, Edit, and Delete controls.
+  ![Admin Dashboard](screenshots/admin/Screenshot%202026-12-13%20162325.png)
 
 ---
 
