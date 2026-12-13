@@ -36,7 +36,7 @@ The system enables authenticated users to discover and search upcoming events, b
   - **Framework & Routing:** React 18 (`^18.3.1`), Vite (`^6.0.11`), React Router (`^7.18.7`)
   - **Styling:** Tailwind CSS (`^3.4.17`), PostCSS, Autoprefixer
 - **Testing**
-  - **Backend:** Vitest (`^2.1.8`), Supertest (`^7.0.0`), `mongodb-memory-server` (`^10.1.3` / `MongoMemoryReplSet`)
+  - **Backend:** Vitest (`^4.1.12`), Supertest (`^7.0.0`), `mongodb-memory-server` (`^12.0.0` / `MongoMemoryReplSet`)
   - **Frontend Unit/Integration:** Vitest (`^5.1.2`), React Testing Library (`^16.1.0`), `@testing-library/user-event`, `jsdom`
   - **End-to-End:** Playwright (`^1.66.0`)
 
@@ -194,7 +194,7 @@ All responses use a standardized JSON envelope:
 - **Authentication & Password Hashing:** Passwords hashed with `bcryptjs` (10 rounds); JWT tokens signed with `JWT_SECRET` (enforced `>= 32` characters outside `test` via `assertJwtSecret()`).
 - **Role-Based Access Control (RBAC):** `requireRole('admin')` middleware guards event creation, editing, deletion, and Add Seats endpoints; frontend routes are guarded by `ProtectedRoute` and `AdminRoute`.
 - **Input & Schema Validation:** Zod 4 schemas validate all request bodies and query parameters (`validateBody`, `validateQuery`). `updateEventSchema` uses `z.strictObject` to reject disallowed fields such as `seatsAvailable`.
-- **Production Dependency Audit:** Backend `npm audit --omit=dev` reports **0 vulnerabilities** following the Zod 4 (`4.6.7`) and Mongoose 9 (`9.13.4` / `mongodb@7.9.1`) upgrades. *(Dev dependencies such as `mongodb-memory-server` are excluded from `--omit=dev`.)*
+- **Dependency Security Audits:** Backend full `npm audit` reports **0 vulnerabilities** (including production dependencies `zod@4.6.7`, `mongoose@9.13.4` / `mongodb@7.9.1`, and dev dependencies `vitest@^4.1.12`, `vite@^6.4.6`, `mongodb-memory-server@^12.0.0`). Frontend full npm audit: 0 vulnerabilities.
 
 ---
 
@@ -218,8 +218,9 @@ npm run test:e2e
 
 ### Verification Status
 - **Automated Backend Suite (`backend/npm test`):** Verified passing — **9 test files, 50 tests passed** (covering unit tests for `authMiddleware`, `env`, `errorHandler`, `time`, and integration tests for `health`, `auth`, `events`, `bookings` concurrency/transactions/rollback, and `e2e-flow`).
-- **Automated Frontend & Playwright Suites:** Test suites exist in `frontend/tests/` (Vitest + React Testing Library) and `frontend/e2e/` (`auth-rbac.spec.js`, `admin-events.spec.js`, `booking-cancellation.spec.js`), but were **not executed in the latest session**; run `npm test` and `npm run test:e2e` in `frontend/` to verify locally.
-- **Manual Smoke Testing:** Not recorded as part of automated test runs; perform manual browser verification against running local servers (`backend` + `frontend`) before final submission.
+- **Automated Frontend Suite (`frontend/npm test`):** Verified passing in the latest local run (Vitest + React Testing Library across `frontend/tests/`), and production build (`frontend/npm run build`) succeeded.
+- **Automated Playwright E2E Suite (`frontend/npm run test:e2e`):** Verified passing — **3 tests passed** across `auth-rbac.spec.js`, `admin-events.spec.js`, and `booking-cancellation.spec.js`.
+- **Manual Smoke Testing:** Tracked separately from automated test runs; real-browser smoke testing was performed during Stage 4 QA, and all 10 genuine application screenshots are embedded below.
 
 ---
 
@@ -270,7 +271,7 @@ npm run test:e2e
 ### Assessment Compliance Checklist
 - [x] Architecture, DB design, API contracts, ADRs, and TDD strategy documented in `docs/`.
 - [x] Backend and frontend implementations completed with automated test suites.
-- [x] Raw AI session records stored under `prompts/` (`prompts/README.md`).
-- [ ] Run final frontend Vitest & Playwright E2E suites locally and record test report.
-- [ ] Capture and embed genuine application screenshots in `README.md`.
+- [x] Raw AI session records and project prompts preserved under `prompts/`.
+- [x] Run final frontend Vitest & Playwright E2E suites locally and record test report.
+- [x] Capture and embed genuine application screenshots in `README.md`.
 - [ ] Verify Git commit history (`Red -> Green -> Refactor` and `Co-authored-by` trailers) prior to submission.

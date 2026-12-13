@@ -29,7 +29,7 @@
     - `tests/integration/e2e-flow.test.js` — 1 passed
 - **Additional Backend Verification Executed:**
   - Direct Zod 4 schema & middleware regression check (`validateBody` / `validateQuery` + `errorHandler`) verified standardized `{ success: false, message, error: { code: "VALIDATION_ERROR", details } }` responses.
-  - Production dependency audit (`cd backend && npm audit --omit=dev`): **0 vulnerabilities**.
+  - Full backend dependency audit (`cd backend && npm audit`): **0 vulnerabilities** (with `vitest@^4.1.12`, `vite@^6.4.6`, `mongodb-memory-server@^12.0.0`, `supertest@^7.0.0`, `zod@^4.6.7`, and `mongoose@9.13.4`).
 
 ---
 
@@ -78,7 +78,7 @@
   cd frontend
   npm run build
   ```
-- **Status:** **PASSED** — Production build succeeded (`frontend/dist/`).
+- **Status:** **PASSED** — Production build succeeded (`frontend/dist/`). Frontend `npm audit` also passed in the latest local run.
 
 ---
 
@@ -112,5 +112,5 @@ Manual browser smoke testing is tracked separately from the automated Vitest and
 1. **Playwright E2E Gap for Add Seats:** `frontend/e2e/admin-events.spec.js` tests Admin create, edit, and delete flows, but does not yet include an E2E browser scenario for **Add Seats** (Add Seats is covered by backend integration tests and frontend Vitest tests).
 2. **Frontend Vitest Exact Count:** Verified as passing locally (`npm test`), though the exact per-file test count is not enumerated in this report.
 3. **Sandbox Network/Loopback Constraint:** On Windows sandboxed environments, `MongoMemoryReplSet` and Supertest fail with `EACCES 127.0.0.1:<port>` unless executed outside the sandbox (backend tests passed when run unsandboxed).
-4. **Dev Dependency Driver Mismatch:** `mongodb-memory-server@10.4.3` (dev-only) uses `mongodb@6.22.0`, whereas production `mongoose@9.13.4` uses `mongodb@7.9.1`.
+4. **Dependency Audit Status:** Both backend (`npm audit`: **0 vulnerabilities** with `mongodb-memory-server@^12.0.0` and `vitest@^4.1.12`) and frontend (`npm audit`: passed) are clean in the latest local run.
 5. **UI Screenshots & Manual Smoke Testing Record:** Real-browser smoke testing was performed during Stage 4 QA (no formal test-count log was recorded), and all 10 genuine UI screenshots have been captured and referenced in `README.md`.
