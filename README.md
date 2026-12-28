@@ -95,6 +95,7 @@ incubytes-project/
 - [Folder Structure](docs/architecture/folder-structure.md)
 - [Architecture Decisions (ADRs)](docs/architecture/architecture-decisions.md)
 - [Testing Strategy (TDD)](docs/architecture/testing-strategy.md)
+- [Deployment & CI/CD Documentation](docs/DEPLOYMENT.md)
 
 ---
 
