@@ -1,5 +1,7 @@
 # Incubyte Event Ticket Booking System
 
+> **Live Demo:** [https://incubyte-event-ticket-booking-q9tk.vercel.app](https://incubyte-event-ticket-booking-q9tk.vercel.app)
+
 A full-stack **Event Ticket Booking System** built for the Incubyte Software Craftsperson Apprentice TDD Kata, emphasizing clean modular architecture, Test-Driven Development (`Red -> Green -> Refactor`), SOLID principles, and transparent AI-assisted engineering.
 
 > **Project Status:** Stages 1–4 Complete (Discovery & Architecture, Backend Engineering, Frontend Engineering, Integration & QA). Close to final submission; documentation and final local verification in progress.
